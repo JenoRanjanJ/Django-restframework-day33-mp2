@@ -1,0 +1,29 @@
+{% extends 'reviews/base.html' %}
+
+{% block content %}
+<section class="hero">
+    <h2>Welcome to Movie Review System</h2>
+    <p>Discover the latest movies, read reviews, and book your tickets</p>
+</section>
+
+<section class="featured-movies">
+    <h2>Featured Movies</h2>
+    <div class="movie-grid">
+        {% for movie in movies %}
+        <div class="movie-card">
+            <img src="{{ movie.image.url }}" alt="{{ movie.title }}">
+            <div class="movie-info">
+                <h3>{{ movie.title }}</h3>
+                <p>{{ movie.director }}</p>
+                <p class="price">${{ movie.ticket_price }}</p>
+                <a href="{% url 'movie_detail' movie.pk %}" class="btn">View Details</a>
+                <a href="{% url 'book_ticket' movie.pk %}" class="btn">Book Now</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'movie_list' %}" class="btn">View All Movies</a>
+    </div>
+</section>
+{% endblock %}

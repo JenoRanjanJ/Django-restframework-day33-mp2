@@ -1,0 +1,62 @@
+{% extends 'reviews/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="booking-container">
+    <h2>Book Ticket for {{ movie.title }}</h2>
+    
+    <div class="movie-info-card">
+        <img src="{{ movie.image.url }}" alt="{{ movie.title }}">
+        <div class="movie-details">
+            <h3>{{ movie.title }}</h3>
+            <p><strong>Director:</strong> {{ movie.director }}</p>
+            <p><strong>Duration:</strong> {{ movie.duration }} minutes</p>
+            <p><strong>Ticket Price:</strong> ${{ movie.ticket_price }}</p>
+        </div>
+    </div>
+    
+    <form method="post" id="booking-form">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="show_time">Show Time</label>
+            <input type="datetime-local" name="show_time" id="show_time" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="quantity">Number of Tickets</label>
+            <input type="number" name="quantity" id="quantity" min="1" max="10" value="1" required>
+        </div>
+        
+        <div class="price-summary">
+            <p>Price per ticket: $<span id="ticket-price">{{ movie.ticket_price }}</span></p>
+            <p>Total: $<span id="total-price">{{ movie.ticket_price }}</span></p>
+        </div>
+        
+        <button type="submit" class="btn">Confirm Booking</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantityInput = document.getElementById('quantity');
+        const totalPriceElement = document.getElementById('total-price');
+        
+        // Get the ticket price from the page content (already formatted correctly)
+        const ticketPrice = parseFloat("{{ movie.ticket_price }}".replace(',', ''));
+        
+        quantityInput.addEventListener('change', function() {
+            const quantity = parseInt(this.value);
+            const total = quantity * ticketPrice;
+            totalPriceElement.textContent = total.toFixed(2);
+        });
+        
+        // Also update on input for real-time feedback
+        quantityInput.addEventListener('input', function() {
+            const quantity = parseInt(this.value) || 1;
+            const total = quantity * ticketPrice;
+            totalPriceElement.textContent = total.toFixed(2);
+        });
+    });
+</script>
+{% endblock %}

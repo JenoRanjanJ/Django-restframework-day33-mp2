@@ -1,0 +1,67 @@
+{% extends 'reviews/base.html' %}
+
+{% block content %}
+<h2>All Reviews</h2>
+
+<div class="filters">
+    <h3>Filter Reviews</h3>
+    <form method="get" class="filter-form">
+        <div class="filter-grid">
+            <div class="form-group">
+                <label for="movie">Movie Title</label>
+                <input type="text" name="movie" id="movie" value="{{ filter.form.movie.value|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="reviewer">Reviewer Username</label>
+                <input type="text" name="reviewer" id="reviewer" value="{{ filter.form.reviewer.value|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="min_rating">Min Rating</label>
+                <input type="number" name="min_rating" id="min_rating" min="1" max="5" value="{{ filter.form.min_rating.value|default:'' }}">
+            </div>
+            <div class="form-group">
+                <label for="max_rating">Max Rating</label>
+                <input type="number" name="max_rating" id="max_rating" min="1" max="5" value="{{ filter.form.max_rating.value|default:'' }}">
+            </div>
+        </div>
+        <button type="submit" class="btn">Apply Filters</button>
+        <a href="{% url 'review_list' %}" class="btn">Clear Filters</a>
+    </form>
+</div>
+
+<div class="reviews-list">
+    {% for review in page_obj %}
+    <div class="review-card">
+        <h3>{{ review.movie.title }}</h3>
+        <p><strong>Reviewer:</strong> {{ review.reviewer.username }}</p>
+        <p><strong>Rating:</strong> {{ review.rating }}/5</p>
+        <p><strong>Date:</strong> {{ review.date }}</p>
+        <p>{{ review.comment }}</p>
+    </div>
+    {% empty %}
+    <p>No reviews found.</p>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+    {% endif %}
+    
+    {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+            <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="active">{{ num }}</a>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+    
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Last</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
